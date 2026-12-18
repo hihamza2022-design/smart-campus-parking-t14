@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Campus Parking · T14</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <strong><b>P</b> Campus Parking</strong>
+        <aside id="profile" hidden>
+          <span id="who"></span> <button id="logout">Switch account</button>
+        </aside>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="login" hidden>
+        <div class="intro">
+          <small>TEAM 14 &nbsp; / &nbsp; LOCAL PROTOTYPE</small>
+          <h1>Smart Campus<br />Parking &amp; Permits</h1>
+          <p>
+            Register a vehicle, check parking or manage campus access. Choose a demo account to
+            explore its workspace.
+          </p>
+          <div class="lot" aria-hidden="true">
+            <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span>
+          </div>
+        </div>
+        <form class="panel" id="signin">
+          <h2>Sign in</h2>
+          <label>Account<select name="user" id="account"></select></label>
+          <label
+            >Password<input
+              required
+              name="password"
+              type="password"
+              autocomplete="current-password"
+          /></label>
+          <p class="hint">Demo password &nbsp; <code>Campus26!</code></p>
+          <button>Sign in</button>
+          <p role="alert" id="loginError"></p>
+        </form>
+      </section>
+      <section id="desk" hidden>
+        <div class="head">
+          <div>
+            <small id="role"></small>
+            <h1>Parking availability</h1>
+          </div>
+          <span id="clock"></span>
+        </div>
+        <div id="zones"></div>
+        <p class="hint" id="notice"></p>
+        <div class="columns">
+          <div class="panel" id="tools">
+            <label>Action<select id="picker"></select></label>
+            <form id="work">
+              <div id="fields"></div>
+              <button id="submit"></button>
+            </form>
+            <p id="message" role="status"></p>
+          </div>
+          <div id="records"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      Smart Campus Parking &amp; Permit Management System &nbsp; / &nbsp; T14
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+test_AT01_vehicle_identity_and_atomic_archive (tests.test_acceptance.Acceptance) ... ok
+test_AT02_overlap_adjacency_and_period_validation (tests.test_acceptance.Acceptance) ... ok
+test_AT03_concurrent_approval_and_retries (tests.test_acceptance.Acceptance) ... ok
+test_AT04_suspension_holds_cancellation_releases (tests.test_acceptance.Acceptance) ... ok
+test_AT05_permit_privacy_and_time_status (tests.test_acceptance.Acceptance) ... ok
+test_AT06_unique_space_and_maintenance (tests.test_acceptance.Acceptance) ... ok
+test_AT07_stale_duplicate_future_and_full (tests.test_acceptance.Acceptance) ... ok
+test_AT08_availability_view (tests.test_acceptance.Acceptance) ... ok
+test_AT09_host_cancellation (tests.test_acceptance.Acceptance) ... ok
+test_AT10_visit_decisions (tests.test_acceptance.Acceptance) ... ok
+test_AT11_rules_and_unregistered_plate (tests.test_acceptance.Acceptance) ... ok
+test_AT12_incident_version_defer_privacy_cancel (tests.test_acceptance.Acceptance) ... ok
+test_AT13_settlement_uniqueness_and_evidence (tests.test_acceptance.Acceptance) ... ok
+test_AT14_gate_instants_outage_and_execution (tests.test_acceptance.Acceptance) ... ok
+test_AT15_roles_audit_and_retention (tests.test_acceptance.Acceptance) ... ok
+test_automatic_visit_retention (tests.test_integration.Integration) ... ok
+test_login_permissions_and_logout (tests.test_integration.Integration) ... ok
+test_reopen_and_rollback (tests.test_integration.Integration) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 3.259s
+
+OK
