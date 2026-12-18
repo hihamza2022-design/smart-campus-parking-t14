@@ -6,7 +6,7 @@ Phase 3 · Software Engineering · Fall 2026 · Team 14 · TA Doaa Ghaleb
 
 ## Run locally
 
-Extract the complete ZIP. Open a terminal in the directory containing this file. Use Python 3.9 or later with the standard SQLite module. No downloads, package installation, cloud accounts or API keys are needed to run the prototype.
+Extract the ZIP and open a terminal in the folder containing this README. The prototype runs offline with Python 3.9 or later and its standard SQLite module. It requires no extra packages, cloud accounts or API keys.
 
 | Task | macOS / Linux | Windows |
 |---|---|---|
@@ -34,25 +34,27 @@ Use **Campus26!** with any demo account below. This shared classroom password is
 
 ## Manual walkthrough
 
-Start with a fresh database. Use the action menu on the left. Scroll across wide tables to inspect later columns. Dates use the browser's local time and are stored as UTC seconds. IDs below assume this exact order.
+Start with a fresh database and run the steps in order to reproduce the IDs in the report. Use the action menu to switch tasks. Scroll horizontally to see all table columns. The browser shows local time and the server stores UTC seconds.
 
-1. **driver** — Register car 12345 in JO. Repeat it and check that only one vehicle exists. Request a student permit in North with the default one-hour interval. Expect R001.
-2. **permits** — Choose Decide request. Approve R001 with a reason. Expect P002.
-3. **security** — Check JO/12345 at North, then South. Expect ALLOW and DENY. Simulate an unavailable service at North. Expect UNAVAILABLE, with no opening. Decisions are separate from physical outcome reports.
-4. **sensor** — Send an available reading for N1 with the measurement time blank. North shows one available and one unknown. Leave it untouched for over 60 seconds plus one refresh to see both become unknown.
-5. **host** — Request a visit for Sample Guest, JO/555, North. Keep the default dates. Expect R006.
-6. **permits** — Add rule NP, description No parking, 10 JOD, effective yesterday.
-7. **officer** — Record JO/12345 at North, NP, with a description. Review V008 and confirm with a reason. Expect F009.
-8. **finance** — Try reference X1 with 9 JOD, then 10 JOD. Only the second succeeds. **admin** can see a successful settlement for F009 without the receipt reference.
-9. **permits** — Approve R006 with a reason. **host** sees visitor permit P010. Cancel the visit with a reason. Check that the permit changes to cancelled.
-10. **finance** — Stop the server, then restart it with the same database. Sign in again. Verify F009 remains paid and X1 is still present.
-11. **admin** — In Manage account, disable driver2. Attempt to sign in as driver2. Return to admin, enable driver2 and sign in again. The second account should have no access to the first driver's records.
+| Step | Account | Action and expected result |
+|---|---|---|
+| 1 | driver | Register car JO/12345 twice. Only one record should appear. Request a student permit for North using the default one-hour period. The request ID is R001. |
+| 2 | permits | Choose Decide request and approve R001 with a reason. The system issues P002. |
+| 3 | security | Check JO/12345 at North (ALLOW) and South (DENY). Simulate an outage at North (UNAVAILABLE). The gate must stay closed. A separate report records whether it actually opened. |
+| 4 | sensor | Mark N1 available and leave the measurement time blank. North should show one available space and one unknown. After more than 60 seconds without another reading, check the next refresh. Both spaces should be unknown. |
+| 5 | host | Request a North visit for Sample Guest, JO/555. Keep the default dates. Look for R006. |
+| 6 | permits | Add rule NP with the description No parking and a rate of 10 JOD effective yesterday. |
+| 7 | officer | Record a violation for JO/12345 at North under NP. Enter a description and confirm V008 with a reason. Check for fine F009. |
+| 8 | finance | Try receipt X1 for 9 JOD, then 10 JOD. Only the second amount should settle F009. The admin audit log should show the settlement without X1. |
+| 9 | permits, then host | Approve R006 with a reason. Switch to host, find visitor permit P010 and cancel the visit with a reason. Check that P010 changes to cancelled. |
+| 10 | finance | Stop the server and restart it with the same database. Sign in again and check that F009 is still paid and X1 is present. |
+| 11 | admin, then driver2 | Disable driver2 in Manage account and verify that login fails. Sign back in as admin and enable driver2. Check that driver2 can sign in but cannot see the first driver's records. |
 
-The observed results are recorded in the PDF. Steps involving timing, concurrent transactions or 90 days also have deterministic checks in the test suite.
+The PDF records the browser results. The automated tests cover concurrent approvals and exact time boundaries, including the 90-day retention period.
 
 ## Refined design and traceability
 
-The reference is the submitted T14 revised Phase 1 plus Phase 2 sections 7, 10 and 11. Each AT number matches its FR number. Search for `test_AT` in [the acceptance suite](tests/test_acceptance.py). Integration tests cover HTTP access, rollback and reopening, and the retention timer.
+The implementation follows T14’s revised Phase 1 requirements and Sections 7, 10 and 11 of Phase 2. Each acceptance test (AT) shares its number with the corresponding functional requirement (FR). Search for `test_AT` in [the acceptance suite](tests/test_acceptance.py). Integration tests cover HTTP access, rollback and reopening, and the retention timer.
 
 ### Team responsibilities and manual testing
 
@@ -65,7 +67,7 @@ Each member is responsible for repeating the manual test on their page. M01–M0
 | Ahmed | Permit processing, space allocation and status checks | M03 · Issue a permit, check two gates and test fresh and stale occupancy (steps 1–4) | PermitController, ParkingController, EntryController |
 | Abdeen | Violation processing, fine processing and data persistence | M04 · Confirm a violation, reject a mismatch, settle and reopen the database (steps 6–8, 10) | EnforcementController, Fine, SQLiteStore |
 
-The automated tests are grouped by behaviour in the report. An example may draw on more than one member’s area.
+M02 and M03 share the same driver permit. Issue it once in step 2 and use it for both checks.
 
 ```mermaid
 flowchart LR
@@ -113,7 +115,7 @@ classDiagram
 ### Implementation choices and limits
 
 - The browser handles display and input. The Python server checks the signed-in account on every request. Changing access invalidates existing sessions. The prototype uses one active role per account to keep demonstrations of staff permissions separate. The Phase 2 model permits multiple roles.
-- The demo maps one gate to each zone and accepts simulated device reports. It uses a host-linked vehicle key for guests. A permit authorizes entry and never reserves a physical spot. Sensor readings are manual, so silence naturally produces an unknown state. No physical barriers, external payment services or hardware are connected.
+- The demo maps one gate to each zone and accepts simulated device reports. It uses a host-linked vehicle key for guests. A permit authorizes entry and never reserves a physical spot. If nobody sends a new reading for more than 60 seconds, the space returns to unknown. No physical barriers, external payment services or hardware are connected.
 - SQLite stores one JSON snapshot under a write transaction. A failed operation rolls back both the change and its audit record. This is simple for a small class demo. A large deployment would need indexed tables, real identity management, authenticated device interfaces and TLS.
 - The retention check runs at startup and every minute while the app runs. It removes identifying fields and payment references from eligible records and hides those records from normal views. It is logical redaction, without a guarantee of forensic erasure of disk pages, backups or free text.
-- The project demonstrates core functions. It does not establish the ten-minute load target, monthly availability, a ten-person usability result or production security certification. Local HTTP is restricted to loopback. Test results cover the stated cases only.
+- The server accepts HTTP connections only from this computer. The test results cover the cases listed above. They do not verify the ten-minute load target, monthly availability, usability with ten participants or production security certification.
