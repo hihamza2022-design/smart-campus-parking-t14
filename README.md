@@ -45,6 +45,8 @@ Start with a fresh database. Use the action menu on the left. Scroll across wide
 7. **officer** — Record JO/12345 at North, NP, with a description. Review V008 and confirm with a reason. Expect F009.
 8. **finance** — Try reference X1 with 9 JOD, then 10 JOD. Only the second succeeds. **admin** can see a successful settlement for F009 without the receipt reference.
 9. **permits** — Approve R006 with a reason. **host** sees visitor permit P010. Cancel the visit with a reason. Check that the permit changes to cancelled.
+10. **finance** — Stop the server, then restart it with the same database. Sign in again. Verify F009 remains paid and X1 is still present.
+11. **admin** — In Manage account, disable driver2. Attempt to sign in as driver2. Return to admin, enable driver2 and sign in again. The second account should have no access to the first driver's records.
 
 The observed results are recorded in the PDF. Steps involving timing, concurrent transactions or 90 days also have deterministic checks in the test suite.
 
@@ -52,12 +54,18 @@ The observed results are recorded in the PDF. Steps involving timing, concurrent
 
 The reference is the submitted T14 revised Phase 1 plus Phase 2 sections 7, 10 and 11. Each AT number matches its FR number. Search for `test_AT` in [the acceptance suite](tests/test_acceptance.py). Integration tests cover HTTP access, rollback and reopening, and the retention timer.
 
-| Review and demo | Requirement / test pairs | Coordination code |
-|---|---|---|
-| Hamza | 01, 02, 05, 15 | VehicleController, AdminController, AuditService, ParkingApp.view |
-| Ahmed | 03, 04, 09, 10 | PermitController, VisitController |
-| Ali | 06, 07, 08, 14 | ParkingController, EntryController |
-| Abdulrahman | 11, 12, 13 plus the persistence and rollback check | EnforcementController, SQLiteStore |
+### Team responsibilities and manual testing
+
+Each member is responsible for repeating the manual test on their page. M01–M04 refer to the browser checks in the PDF. The step numbers refer to the shared walkthrough above. For a live demonstration, follow the records shown on screen if you change the order.
+
+| Member | Responsibility | Manual test | Reference |
+|---|---|---|---|
+| Hamza | MVC architecture and user account operations | M01 · Disable and restore an account, then verify driver isolation (step 11) | app.py, web/, ParkingApp, AdminController, UserAccount |
+| Abdulrahman | Core classes from Section 11, encapsulation, inheritance, polymorphism and abstraction | M02 · Compare the two permit types and cancel the hosted visit (steps 1, 2, 5, 9) | parking/models.py, AccessRequest, Permit, TimePeriod, Fine |
+| Ahmed | Permit processing, space allocation and status checks | M03 · Issue a permit, check two gates and test fresh and stale occupancy (steps 1–4) | PermitController, ParkingController, EntryController |
+| Abdeen | Violation processing, fine processing and data persistence | M04 · Confirm a violation, reject a mismatch, settle and reopen the database (steps 6–8, 10) | EnforcementController, Fine, SQLiteStore |
+
+The automated tests are grouped by behaviour in the report. An example may draw on more than one member’s area.
 
 ```mermaid
 flowchart LR
